@@ -2,6 +2,10 @@
 
 **Encuentra los repositorios de GitHub que tu proyecto necesita.**
 
+🌐 **App publicada:** <https://sergiovinals75-jpg.github.io/stackscout/> ·
+código en <https://github.com/sergiovinals75-jpg/stackscout> ·
+[política de privacidad](https://sergiovinals75-jpg.github.io/stackscout/privacidad.html)
+
 Describe qué quieres construir (un estudio de Shorts de YouTube, tu propio bufete de abogados,
 una tienda online, un juego Android de cartas anime, un agente de IA…) y StackScout te propone un
 **stack combinado** de repositorios open source: una pieza recomendada por rol, alternativas, y el
@@ -97,21 +101,13 @@ La app es **100 % estática**: todo lo que necesita está en `app/` (HTML + CSS 
 de cada visitante contra `api.github.com`, así que no hace falta servidor, base de datos ni claves.
 Cualquier hosting estático sirve; opciones de más a menos recomendada:
 
-### A) GitHub Pages (recomendado)
+### A) GitHub Pages (ya publicado ✅)
 
-El repo ya trae el flujo `.github/workflows/pages.yml`, que publica la carpeta `app/` en cada push.
-
-1. Crea un repositorio **público** llamado `stackscout` en GitHub (cuenta `sergiovinals75-jpg`).
-2. Sube el proyecto (el `.gitignore` ya excluye `tools/`, ~500 MB de material de análisis):
-
-   ```bash
-   cd C:\Users\lenovo\Desktop\star-explorer
-   git remote add origin https://github.com/sergiovinals75-jpg/stackscout.git
-   git push -u origin main
-   ```
-3. En el repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. En ~1 minuto está en **https://sergiovinals75-jpg.github.io/stackscout/** (HTTPS y CDN gratis).
-5. Opcional: dominio propio en Settings → Pages → Custom domain (y un registro CNAME en tu DNS).
+Repositorio público: <https://github.com/sergiovinals75-jpg/stackscout> — Pages activado con
+`build_type: workflow`; el flujo `.github/workflows/pages.yml` publica la carpeta `app/` en cada
+push a `main`. URL: **https://sergiovinals75-jpg.github.io/stackscout/**.
+Para republicar tras un cambio: `git add -A && git commit -m "..." && git push` (~1 min).
+Dominio propio opcional: repo → Settings → Pages → Custom domain (y registro CNAME en tu DNS).
 
 ### B) Cloudflare Pages (CDN mundial, sin límite de banda)
 
