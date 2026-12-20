@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StackScout — Encuentra los repos de GitHub que tu proyecto necesita</title>
+  <meta name="description" content="Describe qué quieres construir (un estudio de Shorts, un bufete de abogados, una tienda online…) y descubre el stack de repositorios open source que mejor encaja, con su historial de estrellas.">
+  <meta name="color-scheme" content="light">
+  <meta property="og:title" content="StackScout — Encuentra los repos de GitHub que tu proyecto necesita">
+  <meta property="og:description" content="Describe qué quieres construir y descubre el stack de repositorios open source que mejor encaja, con su historial real de estrellas.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" id="brand" href="#/" aria-label="StackScout, inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg>
+      </span>
+      <span class="brand-name">Stack<strong>Scout</strong></span>
+    </a>
+
+    <div class="repo-search" id="repo-search">
+      <span class="search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </span>
+      <input id="repo-search-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+        role="combobox" aria-expanded="false" aria-controls="repo-search-list" aria-autocomplete="list"
+        aria-label="Buscar repositorio de GitHub para añadir a la comparativa"
+        placeholder="Añade un repo: owner/repo, star-history o https://github.com/…">
+      <ul id="repo-search-list" class="search-dropdown" role="listbox" hidden></ul>
+    </div>
+
+    <nav class="topnav" aria-label="Navegación principal">
+      <button type="button" class="navlink" id="nav-need">Necesidad</button>
+      <button type="button" class="navlink" id="nav-compare">Comparativa <span class="count" id="compare-count" hidden>0</span></button>
+      <button type="button" class="icon-btn" id="token-btn" title="Token de GitHub (opcional)" aria-label="Configurar token de GitHub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 8.4-8.4"/><path d="m18 5 2 2"/><path d="m15 8 2 2"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Vista: necesidad -->
+    <section id="view-need" class="view">
+      <div class="hero">
+        <p class="eyebrow">Buscador de stack open source · datos de GitHub en vivo</p>
+        <h1>¿Qué quieres construir?</h1>
+        <p class="lede">Describe tu proyecto y te proponemos las <strong>piezas de código abierto</strong> que necesitas: un stack combinado de repositorios, con alternativas y su historial de estrellas para comparar.</p>
+        <form id="need-form" class="need-form">
+          <label class="sr-only" for="need-input">Describe qué necesitas construir</label>
+          <textarea id="need-input" rows="2" maxlength="800" placeholder="Ej.: quiero un vídeo promocional para TikTok de mi producto: nombre, https://…, precio, público y tono…"></textarea>
+          <button type="submit" id="need-submit" class="btn btn-primary">Buscar stack</button>
+        </form>
+        <div class="chips" id="need-examples" aria-label="Necesidades de ejemplo"></div>
+      </div>
+      <section id="plan-area" class="plan-area" hidden aria-live="polite"></section>
+    </section>
+
+    <!-- Vista: comparativa -->
+    <section id="view-compare" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <h2>Comparativa de estrellas</h2>
+          <p class="muted">Historial de estrellas real de GitHub para los repos que elijas. Misma estructura de búsqueda e historial que star-history, con selección guiada por necesidades.</p>
+        </div>
+      </div>
+
+      <div class="compare-top">
+        <div class="chip-row" id="compare-chips" aria-label="Repositorios en la comparativa"></div>
+        <div class="compare-errors" id="compare-errors"></div>
+      </div>
+
+      <div class="compare-toolbar" id="compare-toolbar" hidden>
+        <div class="segmented" role="group" aria-label="Modo del eje X">
+          <button type="button" id="mode-date" class="seg-btn" aria-pressed="true">Fecha</button>
+          <button type="button" id="mode-timeline" class="seg-btn" aria-pressed="false">Timeline</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="log-toggle"> Escala log</label>
+        <span class="toolbar-spacer"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="copy-link">Copiar enlace</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="export-csv">Exportar CSV</button>
+      </div>
+
+      <div id="chart-wrap" class="chart-card" hidden></div>
+
+      <div id="compare-empty" class="empty-state card">
+        <div class="empty-icon" aria-hidden="true">📊</div>
+        <h3>Aún no hay repos en la comparativa</h3>
+        <p>Escribe un repositorio en el buscador de arriba (<code>owner/repo</code>, un nombre o una URL de GitHub) o genera un stack desde una necesidad y añádelo con un clic.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-primary" id="focus-search">Buscar un repo</button>
+          <button type="button" class="btn btn-outline" id="example-compare">Probar con star-history/star-history y morluto/rea</button>
+        </div>
+        <p class="muted small">Sin token, GitHub permite 60 peticiones/hora para el historial y 10 búsquedas/minuto. Puedes añadir un token gratuito con el botón de la llave.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>StackScout · datos públicos de la API de GitHub · <span id="footer-note">hecho para explorar stacks open source</span></p>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog id="token-dialog" class="dialog" aria-labelledby="token-title">
+    <form method="dialog" id="token-form">
+      <h3 id="token-title">Token de GitHub (opcional)</h3>
+      <p class="muted">Sin token, GitHub limita a 60 peticiones/hora (historial) y 10 búsquedas/minuto. Un <strong>token clásico sin permisos</strong> sube el límite a 5.000 peticiones/hora.</p>
+      <p class="muted small">Se guarda solo en este navegador y solo se envía a <code>api.github.com</code>.</p>
+      <label class="field" for="token-input">Token personal
+        <input type="password" id="token-input" placeholder="ghp_…" autocomplete="off" spellcheck="false">
+      </label>
+      <p id="token-status" class="muted small"></p>
+      <div class="dialog-actions">
+        <button type="button" id="token-clear" class="btn btn-ghost">Quitar</button>
+        <a class="btn btn-ghost" href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer">Crear token ↗</a>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

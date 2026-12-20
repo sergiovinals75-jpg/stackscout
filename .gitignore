@@ -1,0 +1,9 @@
+# herramientas locales de análisis (clones de REA, star-history y Node portable: ~500 MB)
+tools/
+
+# temporales / sistema
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
+.env
