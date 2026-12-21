@@ -2,9 +2,9 @@
 
 **Encuentra los repositorios de GitHub que tu proyecto necesita.**
 
-🌐 **App publicada:** <https://sergiovinals75-jpg.github.io/stackscout/> ·
+🌐 **App publicada:** <https://stackscout.es/> ·
 código en <https://github.com/sergiovinals75-jpg/stackscout> ·
-[política de privacidad](https://sergiovinals75-jpg.github.io/stackscout/privacidad.html)
+[política de privacidad](https://stackscout.es/privacidad.html)
 
 Describe qué quieres construir (un estudio de Shorts de YouTube, tu propio bufete de abogados,
 una tienda online, un juego Android de cartas anime, un agente de IA…) y StackScout te propone un
@@ -105,9 +105,10 @@ Cualquier hosting estático sirve; opciones de más a menos recomendada:
 
 Repositorio público: <https://github.com/sergiovinals75-jpg/stackscout> — Pages activado con
 `build_type: workflow`; el flujo `.github/workflows/pages.yml` publica la carpeta `app/` en cada
-push a `main`. URL: **https://sergiovinals75-jpg.github.io/stackscout/**.
+push a `main`. URL: **https://stackscout.es/** (dominio propio comprado en STRATO, configurado en
+Pages → Custom domain; DNS: A `@` → 185.199.108.153 y CNAME `www` → sergiovinals75-jpg.github.io;
+la antigua `https://sergiovinals75-jpg.github.io/stackscout/` redirige al dominio).
 Para republicar tras un cambio: `git add -A && git commit -m "..." && git push` (~1 min).
-Dominio propio opcional: repo → Settings → Pages → Custom domain (y registro CNAME en tu DNS).
 
 ### B) Cloudflare Pages (CDN mundial, sin límite de banda)
 
