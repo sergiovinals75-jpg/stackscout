@@ -293,10 +293,15 @@ main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 36px 24
   background: var(--surface-2);
   font-size: 13.5px; line-height: 1.45;
 }
-.ad-tag { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); border: 1px solid var(--border-strong); border-radius: 6px; padding: 2px 7px; background: var(--surface); }
+.ad-thumb-link { flex: none; display: flex; }
+.ad-thumb { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 4px; }
+.ad-tag { display: inline-block; margin-bottom: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); border: 1px solid var(--border-strong); border-radius: 6px; padding: 2px 7px; background: var(--surface); }
 .ad-body { flex: 1; min-width: 200px; }
+.ad-title-link { display: block; color: var(--text); text-decoration: none; }
+.ad-title-link:hover { text-decoration: underline; }
 .ad-body strong { display: block; font-size: 14px; }
 .ad-body span { color: var(--text-2); }
+.ad-body .ad-tag { color: var(--text-3); }
 .ad-cta { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 9px; background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; text-decoration: none; white-space: nowrap; }
 .ad-cta:hover { background: var(--primary-hover); }
 .ad-disclosure { flex-basis: 100%; margin: 0; font-size: 11px; color: var(--text-3); }
