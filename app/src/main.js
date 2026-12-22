@@ -8,6 +8,7 @@ import { runPlan, pickInitialSelection, selectedCombo } from "./stack.js";
 import { buildGuide, roleUsage } from "./guide.js";
 import { renderStarChart, PALETTE } from "./chart.js";
 import { escapeHtml, formatCompact, formatNumber, timeAgo } from "./util.js";
+import { track, pageview } from "./analytics.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -120,6 +121,7 @@ function needHash() {
 }
 
 function showView(view) {
+  const changed = state.view !== view;
   state.view = view;
   els.viewNeed.hidden = view !== "need";
   els.viewCompare.hidden = view !== "compare";
@@ -127,6 +129,12 @@ function showView(view) {
   els.navCompare.classList.toggle("active", view === "compare");
   els.navNeed.setAttribute("aria-current", view === "need" ? "page" : "false");
   els.navCompare.setAttribute("aria-current", view === "compare" ? "page" : "false");
+  if (changed) {
+    pageview(
+      view === "compare" ? "/comparativa" : "/necesidad",
+      view === "compare" ? "Comparativa de estrellas" : "Necesidad",
+    );
+  }
 }
 
 function openCompare() {
@@ -313,6 +321,12 @@ function renderExamples() {
   els.needExamples.innerHTML = exampleNeeds().map((ex, i) =>
     `<button type="button" class="chip-example" data-example="${i}">${escapeHtml(ex.label)}</button>`
   ).join("");
+}
+
+// Para la analítica solo mandamos el dominio detectado (nunca el texto que escribe el usuario).
+function planDomainLabel(plan) {
+  const ids = (plan?.domains || []).map((d) => d.id);
+  return ids.length ? ids.join("+") : "generico";
 }
 
 function roleBadge(cand) {
@@ -589,9 +603,11 @@ function attachPlanHandlers() {
       const ri = Number(btn.dataset.roleIndex);
       const ci = Number(btn.dataset.candIndex);
       state.selection[ri] = ci;
+      track("cambiar-alternativa");
       renderPlan();
     } else if (action === "toggle-compare") {
       toggleCompareRepo(btn.dataset.repo);
+      track("comparar-repo");
     } else if (action === "add-combo") {
       const picks = selectedCombo(state.results, state.selection);
       if (!picks.length) { toast("Aún no hay recomendaciones para añadir.", "warn"); return; }
@@ -602,19 +618,22 @@ function attachPlanHandlers() {
       updateCompareCount();
       openCompare();
       toast(`${picks.length} repos añadidos a la comparativa`);
+      track("anadir-combo-comparativa", `${picks.length} repos`);
     } else if (action === "retry-plan") {
       if (!state.running) runNeed(state.planText, { skipHash: true });
     } else if (action === "open-token") {
       openTokenDialog();
     } else if (action === "goto-guide") {
       document.getElementById("build-guide")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      track("abrir-guia");
     } else if (action === "copy-brief" || action === "download-brief") {
       const guide = currentGuide();
       if (!guide) { toast("Aún no hay repos elegidos para generar el prompt maestro.", "warn"); return; }
-      if (action === "download-brief") downloadBrief(guide);
+      if (action === "download-brief") { downloadBrief(guide); track("descargar-prompt-md"); }
       else copyText(guide.brief).then((ok) => {
         if (ok) {
           toast("Prompt maestro copiado. Pégalo como primer mensaje de tu agente de IA.");
+          track("copiar-prompt-maestro");
           return;
         }
         // si el navegador bloquea el portapapeles, dejamos el prompt seleccionado para Ctrl+C
@@ -864,6 +883,8 @@ function init() {
 
   els.needForm.addEventListener("submit", (ev) => {
     ev.preventDefault();
+    const clean = els.needInput.value.trim();
+    if (clean) track("buscar-stack", planDomainLabel(buildSearchPlan(clean)));
     runNeed(els.needInput.value);
   });
 
@@ -873,6 +894,7 @@ function init() {
     const ex = exampleNeeds()[Number(btn.dataset.example)];
     if (!ex) return;
     els.needInput.value = ex.text;
+    track("ejemplo-stack", ex.label);
     runNeed(ex.text);
   });
 
@@ -907,11 +929,12 @@ function init() {
     try {
       await navigator.clipboard.writeText(location.href);
       toast("Enlace copiado");
+      track("copiar-enlace");
     } catch {
       toast("No se pudo copiar el enlace.", "warn");
     }
   });
-  els.exportCsvBtn.addEventListener("click", exportCsv);
+  els.exportCsvBtn.addEventListener("click", () => { track("exportar-csv"); exportCsv(); });
   els.exampleCompareBtn.addEventListener("click", () => {
     for (const repo of ["star-history/star-history", "morluto/rea"]) {
       if (!state.compare.includes(repo)) state.compare.push(repo);
