@@ -68,6 +68,7 @@ app/
     stack.js          ejecución del plan, puntuación de candidatos (relevancia + estrellas), combo
     guide.js          prompt maestro autocontenido para el agente de IA (preparación agente/humano, fases, reglas)
     chart.js          gráfica SVG de historial de estrellas (fecha/timeline, log, tooltip)
+    ads.js            banners publicitarios de afiliado de Amazon (huecos top/bottom; cambiar campaña en CAMPAIGNS)
     util.js
   data/
     repo-index.json   índice local de 13.290 repos {name, stars_total, rank}
